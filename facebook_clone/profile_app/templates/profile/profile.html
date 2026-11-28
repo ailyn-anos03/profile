@@ -1,0 +1,559 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{{ profile.user.get_full_name|default:profile.user.username }} | Facebook</title>
+
+    <link rel="stylesheet" href="{% static 'profile_app/css/style.css' %}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        .hidden-file {
+            display: none;
+        }
+
+        .cover-photo,
+        .profile-picture {
+            object-fit: cover;
+        }
+
+        .cover-section {
+            position: relative;
+        }
+
+        .cover-button,
+        .camera-button {
+            cursor: pointer;
+        }
+
+        .camera-button {
+            z-index: 5;
+        }
+
+        .cover-button:hover,
+        .camera-button:hover {
+            opacity: .85;
+        }
+
+        .modal {
+            display: none;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .preview-label {
+            display: block;
+            font-size: 13px;
+            color: #65676b;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="nav-left">
+        <div class="fb-logo">f</div>
+        <input type="text" placeholder="Search Facebook">
+    </div>
+
+    <div class="nav-center">
+        <a class="nav-item active" href="#">⌂</a>
+        <a class="nav-item" href="#">▣</a>
+        <a class="nav-item" href="#">♙</a>
+    </div>
+
+    <div class="nav-right">
+
+        <div class="nav-avatar">
+            {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                <img src="{{ profile.profile_picture.url }}" alt="Profile">
+            {% else %}
+                <img src="{% static 'profile_app/images/default-profile.jpg' %}" alt="Default profile">
+            {% endif %}
+        </div>
+
+        <span>{{ profile.user.get_full_name|default:profile.user.username }}</span>
+
+        <button class="menu-circle">☰</button>
+        <button class="menu-circle">♧</button>
+
+    </div>
+
+</nav>
+
+
+<main class="profile-container">
+
+    <!-- PROFILE HEADER -->
+    <section class="profile-header">
+
+        <!-- COVER PHOTO -->
+        <div class="cover-section">
+
+            {% if profile.cover_photo %}
+                <img class="cover-photo"
+                     id="coverPreview"
+                     src="{{ profile.cover_photo.url }}"
+                     alt="Cover photo">
+            {% else %}
+                <img class="cover-photo"
+                     id="coverPreview"
+                     src="{% static 'profile_app/images/default-cover.jpg' %}"
+                     alt="Default cover photo">
+            {% endif %}
+
+            <button type="button"
+                    class="cover-button"
+                    onclick="openEditProfile(); document.getElementById('cover_photo').click();">
+                📷 Edit Cover Photo
+            </button>
+
+        </div>
+
+
+        <!-- PROFILE INFORMATION -->
+        <div class="profile-info">
+
+            <div class="profile-main">
+
+                <div class="profile-picture-container">
+
+                    {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                        <img class="profile-picture"
+                             id="profilePreview"
+                             src="{{ profile.profile_picture.url }}"
+                             alt="Profile picture">
+                    {% else %}
+                        <img class="profile-picture"
+                             id="profilePreview"
+                             src="{% static 'profile_app/images/default-profile.jpg' %}"
+                             alt="Default profile picture">
+                    {% endif %}
+
+                    <button type="button"
+                            class="camera-button"
+                            onclick="openEditProfile(); document.getElementById('profile_picture').click();">
+                        📷
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <div class="profile-details">
+
+                <h1>
+                    {{ profile.user.get_full_name|default:profile.user.username }}
+                </h1>
+
+                <p class="friends-count">1.2K friends</p>
+
+                <div class="friend-avatars">
+                    <span>👤</span>
+                    <span>👤</span>
+                    <span>👤</span>
+                    <span>👤</span>
+                    <span>👤</span>
+                </div>
+
+            </div>
+
+
+            <div class="profile-actions">
+
+                <button type="button" class="add-story">
+                    ＋ Add to Story
+                </button>
+
+                <button type="button"
+                        class="edit-profile"
+                        onclick="openEditProfile()">
+                    ✎ Edit Profile
+                </button>
+
+                <button type="button" class="more-button">
+                    •••
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- PROFILE TABS -->
+        <div class="profile-tabs">
+
+            <a class="active" href="#">Posts</a>
+            <a href="#about">About</a>
+            <a href="#friends">Friends</a>
+            <a href="#photos">Photos</a>
+            <a href="#more">More⌄</a>
+
+        </div>
+
+    </section>
+
+
+    <!-- TIMELINE -->
+    <section class="content-layout">
+
+
+        <!-- LEFT COLUMN -->
+        <div class="left-column">
+
+            <!-- INTRO -->
+            <div class="card intro-card" id="about">
+
+                <h2>Intro</h2>
+
+                <p class="intro-bio">
+                    {{ profile.bio|default:"Welcome to my profile!" }}
+                </p>
+
+                {% if profile.location %}
+                    <p>📍 Lives in <strong>{{ profile.location }}</strong></p>
+                {% endif %}
+
+                {% if profile.birthday %}
+                    <p>🎂 Birthday: {{ profile.birthday|date:"F d, Y" }}</p>
+                {% endif %}
+
+                <p>🌐 Joined Facebook-style community</p>
+
+                <button class="edit-details"
+                        type="button"
+                        onclick="openEditProfile()">
+                    Edit details
+                </button>
+
+            </div>
+
+
+            <!-- PHOTOS -->
+            <div class="card" id="photos">
+
+                <div class="card-heading">
+                    <h2>Photos</h2>
+                    <a href="#photos">See all photos</a>
+                </div>
+
+                <div class="photo-grid">
+
+                    {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                        <img src="{{ profile.profile_picture.url }}" alt="Profile photo">
+                    {% else %}
+                        <img src="{% static 'profile_app/images/default-profile.jpg' %}" alt="Default profile">
+                    {% endif %}
+
+                    {% if profile.cover_photo %}
+                        <img src="{{ profile.cover_photo.url }}" alt="Cover photo">
+                    {% else %}
+                        <img src="{% static 'profile_app/images/default-cover.jpg' %}" alt="Default cover">
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- FRIENDS -->
+            <div class="card" id="friends">
+
+                <div class="card-heading">
+                    <h2>Friends</h2>
+                    <a href="#friends">See all friends</a>
+                </div>
+
+                <p class="friends-count">1,200 friends</p>
+
+                <div class="friends-grid">
+                    <div>👤<small>Friend 1</small></div>
+                    <div>👤<small>Friend 2</small></div>
+                    <div>👤<small>Friend 3</small></div>
+                    <div>👤<small>Friend 4</small></div>
+                    <div>👤<small>Friend 5</small></div>
+                    <div>👤<small>Friend 6</small></div>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIGHT COLUMN -->
+        <div class="right-column">
+
+            <!-- CREATE POST -->
+            <div class="card post-box">
+
+                <h3>Create post</h3>
+
+                <div class="post-input">
+
+                    <div class="small-avatar">
+
+                        {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile">
+                        {% else %}
+                            <img src="{% static 'profile_app/images/default-profile.jpg' %}" alt="Default profile">
+                        {% endif %}
+
+                    </div>
+
+                    <input type="text" placeholder="What's on your mind?">
+
+                </div>
+
+                <div class="post-actions">
+                    <span>🔴 Live video</span>
+                    <span>🟢 Photo/video</span>
+                    <span>😊 Feeling/activity</span>
+                </div>
+
+            </div>
+
+
+            <!-- POSTS -->
+            <div class="card post-filter">
+
+                <div class="card-heading">
+                    <h2>Posts</h2>
+                    <button>⚙ Manage posts</button>
+                </div>
+
+                <div class="filter-buttons">
+                    <button>☷ List view</button>
+                    <button>▦ Grid view</button>
+                </div>
+
+            </div>
+
+
+            <!-- SAMPLE POST -->
+            <div class="card sample-post">
+
+                <div class="post-header">
+
+                    <div class="small-avatar">
+
+                        {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                            <img src="{{ profile.profile_picture.url }}" alt="Profile">
+                        {% else %}
+                            <img src="{% static 'profile_app/images/default-profile.jpg' %}" alt="Default profile">
+                        {% endif %}
+
+                    </div>
+
+                    <div>
+                        <h3>
+                            {{ profile.user.get_full_name|default:profile.user.username }}
+                        </h3>
+
+                        <small>Just now · 🌎</small>
+                    </div>
+
+                    <span class="post-menu">•••</span>
+
+                </div>
+
+                <p>Welcome to my Facebook profile</p>
+
+                {% if profile.profile_picture and profile.profile_picture.name != 'profile_pictures/default.png' %}
+                    <img class="post-image"
+                         src="{{ profile.profile_picture.url }}"
+                         alt="Profile photo">
+                {% else %}
+                    <img class="post-image"
+                         src="{% static 'profile_app/images/default-profile.jpg' %}"
+                         alt="Default profile photo">
+                {% endif %}
+
+                <div class="reaction-count">
+                    👍 ❤️ 12 reactions
+                </div>
+
+                <hr>
+
+                <div class="post-reactions">
+                    <span>👍 Like</span>
+                    <span>💬 Comment</span>
+                    <span>↗ Share</span>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</main>
+
+
+<!-- EDIT PROFILE MODAL -->
+<div class="modal" id="editProfile">
+
+    <div class="modal-content">
+
+        <div class="modal-header">
+
+            <h2>Edit Profile</h2>
+
+            <button type="button" onclick="closeEditProfile()">
+                ✕
+            </button>
+
+        </div>
+
+
+        <form method="POST" enctype="multipart/form-data">
+
+            {% csrf_token %}
+
+            <!-- PROFILE PICTURE -->
+            <label>Profile Picture</label>
+
+            <input type="file"
+                   name="profile_picture"
+                   id="profile_picture"
+                   accept="image/*"
+                   class="hidden-file"
+                   onchange="previewProfilePicture(event)">
+
+            <button type="button"
+                    class="edit-details"
+                    onclick="document.getElementById('profile_picture').click()">
+                📷 Choose Profile Picture
+            </button>
+
+            <small class="preview-label">Select a new profile picture.</small>
+
+
+            <!-- COVER PHOTO -->
+            <label>Cover Photo</label>
+
+            <input type="file"
+                   name="cover_photo"
+                   id="cover_photo"
+                   accept="image/*"
+                   class="hidden-file"
+                   onchange="previewCoverPhoto(event)">
+
+            <button type="button"
+                    class="edit-details"
+                    onclick="document.getElementById('cover_photo').click()">
+                📷 Choose Cover Photo
+            </button>
+
+            <small class="preview-label">Select a new cover photo.</small>
+
+
+            <!-- BIO -->
+            <label>Bio</label>
+            {{ form.bio }}
+
+            <!-- LOCATION -->
+            <label>Location</label>
+            {{ form.location }}
+
+            <!-- BIRTHDAY -->
+            <label>Birthday</label>
+            {{ form.birthday }}
+
+
+            <button type="submit" class="save-button">
+                Save Changes
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    function openEditProfile() {
+        document.getElementById('editProfile').classList.add('show');
+    }
+
+    function closeEditProfile() {
+        document.getElementById('editProfile').classList.remove('show');
+    }
+
+
+    // PROFILE PICTURE PREVIEW
+    function previewProfilePicture(event) {
+
+        const file = event.target.files[0];
+
+        if (file) {
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+
+                const preview = document.getElementById('profilePreview');
+
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+
+    // COVER PHOTO PREVIEW
+    function previewCoverPhoto(event) {
+
+        const file = event.target.files[0];
+
+        if (file) {
+
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+
+                const preview = document.getElementById('coverPreview');
+
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+
+            };
+
+            reader.readAsDataURL(file);
+        }
+    }
+
+
+    // CLOSE MODAL WHEN CLICKING OUTSIDE
+    window.addEventListener('click', function(event) {
+
+        const modal = document.getElementById('editProfile');
+
+        if (event.target === modal) {
+            closeEditProfile();
+        }
+
+    });
+
+</script>
+
+</body>
+</html>
